@@ -10,33 +10,183 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AceptarInvitacionRouteImport } from './routes/aceptar-invitacion'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
+import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
+import { Route as AuthenticatedAppAlertasRouteImport } from './routes/_authenticated/app.alertas'
+import { Route as AuthenticatedAppFinanzasRouteImport } from './routes/_authenticated/app.finanzas'
+import { Route as AuthenticatedAppInventarioRouteImport } from './routes/_authenticated/app.inventario'
+import { Route as AuthenticatedAppOperacionesRouteImport } from './routes/_authenticated/app.operaciones'
+import { Route as AuthenticatedAppPersonalRouteImport } from './routes/_authenticated/app.personal'
+import { Route as AuthenticatedAppReportesRouteImport } from './routes/_authenticated/app.reportes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AceptarInvitacionRoute = AceptarInvitacionRouteImport.update({
+  id: '/aceptar-invitacion',
+  path: '/aceptar-invitacion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppAlertasRoute = AuthenticatedAppAlertasRouteImport.update({
+  id: '/alertas',
+  path: '/alertas',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppFinanzasRoute =
+  AuthenticatedAppFinanzasRouteImport.update({
+    id: '/finanzas',
+    path: '/finanzas',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppInventarioRoute =
+  AuthenticatedAppInventarioRouteImport.update({
+    id: '/inventario',
+    path: '/inventario',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppOperacionesRoute =
+  AuthenticatedAppOperacionesRouteImport.update({
+    id: '/operaciones',
+    path: '/operaciones',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppPersonalRoute =
+  AuthenticatedAppPersonalRouteImport.update({
+    id: '/personal',
+    path: '/personal',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppReportesRoute =
+  AuthenticatedAppReportesRouteImport.update({
+    id: '/reportes',
+    path: '/reportes',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aceptar-invitacion': typeof AceptarInvitacionRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/app': typeof AuthenticatedAppRouteWithChildren
+  '/app/alertas': typeof AuthenticatedAppAlertasRoute
+  '/app/finanzas': typeof AuthenticatedAppFinanzasRoute
+  '/app/inventario': typeof AuthenticatedAppInventarioRoute
+  '/app/operaciones': typeof AuthenticatedAppOperacionesRoute
+  '/app/personal': typeof AuthenticatedAppPersonalRoute
+  '/app/reportes': typeof AuthenticatedAppReportesRoute
+  '/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aceptar-invitacion': typeof AceptarInvitacionRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/app/alertas': typeof AuthenticatedAppAlertasRoute
+  '/app/finanzas': typeof AuthenticatedAppFinanzasRoute
+  '/app/inventario': typeof AuthenticatedAppInventarioRoute
+  '/app/operaciones': typeof AuthenticatedAppOperacionesRoute
+  '/app/personal': typeof AuthenticatedAppPersonalRoute
+  '/app/reportes': typeof AuthenticatedAppReportesRoute
+  '/app': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/aceptar-invitacion': typeof AceptarInvitacionRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
+  '/_authenticated/app/alertas': typeof AuthenticatedAppAlertasRoute
+  '/_authenticated/app/finanzas': typeof AuthenticatedAppFinanzasRoute
+  '/_authenticated/app/inventario': typeof AuthenticatedAppInventarioRoute
+  '/_authenticated/app/operaciones': typeof AuthenticatedAppOperacionesRoute
+  '/_authenticated/app/personal': typeof AuthenticatedAppPersonalRoute
+  '/_authenticated/app/reportes': typeof AuthenticatedAppReportesRoute
+  '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/aceptar-invitacion'
+    | '/auth'
+    | '/reset-password'
+    | '/app'
+    | '/app/alertas'
+    | '/app/finanzas'
+    | '/app/inventario'
+    | '/app/operaciones'
+    | '/app/personal'
+    | '/app/reportes'
+    | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/aceptar-invitacion'
+    | '/auth'
+    | '/reset-password'
+    | '/app/alertas'
+    | '/app/finanzas'
+    | '/app/inventario'
+    | '/app/operaciones'
+    | '/app/personal'
+    | '/app/reportes'
+    | '/app'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/aceptar-invitacion'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/app'
+    | '/_authenticated/app/alertas'
+    | '/_authenticated/app/finanzas'
+    | '/_authenticated/app/inventario'
+    | '/_authenticated/app/operaciones'
+    | '/_authenticated/app/personal'
+    | '/_authenticated/app/reportes'
+    | '/_authenticated/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AceptarInvitacionRoute: typeof AceptarInvitacionRoute
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +198,133 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aceptar-invitacion': {
+      id: '/aceptar-invitacion'
+      path: '/aceptar-invitacion'
+      fullPath: '/aceptar-invitacion'
+      preLoaderRoute: typeof AceptarInvitacionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/app': {
+      id: '/_authenticated/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AuthenticatedAppRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/app/': {
+      id: '/_authenticated/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/alertas': {
+      id: '/_authenticated/app/alertas'
+      path: '/alertas'
+      fullPath: '/app/alertas'
+      preLoaderRoute: typeof AuthenticatedAppAlertasRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/finanzas': {
+      id: '/_authenticated/app/finanzas'
+      path: '/finanzas'
+      fullPath: '/app/finanzas'
+      preLoaderRoute: typeof AuthenticatedAppFinanzasRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/inventario': {
+      id: '/_authenticated/app/inventario'
+      path: '/inventario'
+      fullPath: '/app/inventario'
+      preLoaderRoute: typeof AuthenticatedAppInventarioRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/operaciones': {
+      id: '/_authenticated/app/operaciones'
+      path: '/operaciones'
+      fullPath: '/app/operaciones'
+      preLoaderRoute: typeof AuthenticatedAppOperacionesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/personal': {
+      id: '/_authenticated/app/personal'
+      path: '/personal'
+      fullPath: '/app/personal'
+      preLoaderRoute: typeof AuthenticatedAppPersonalRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/reportes': {
+      id: '/_authenticated/app/reportes'
+      path: '/reportes'
+      fullPath: '/app/reportes'
+      preLoaderRoute: typeof AuthenticatedAppReportesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
   }
 }
 
+interface AuthenticatedAppRouteChildren {
+  AuthenticatedAppAlertasRoute: typeof AuthenticatedAppAlertasRoute
+  AuthenticatedAppFinanzasRoute: typeof AuthenticatedAppFinanzasRoute
+  AuthenticatedAppInventarioRoute: typeof AuthenticatedAppInventarioRoute
+  AuthenticatedAppOperacionesRoute: typeof AuthenticatedAppOperacionesRoute
+  AuthenticatedAppPersonalRoute: typeof AuthenticatedAppPersonalRoute
+  AuthenticatedAppReportesRoute: typeof AuthenticatedAppReportesRoute
+  AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+}
+
+const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
+  AuthenticatedAppAlertasRoute: AuthenticatedAppAlertasRoute,
+  AuthenticatedAppFinanzasRoute: AuthenticatedAppFinanzasRoute,
+  AuthenticatedAppInventarioRoute: AuthenticatedAppInventarioRoute,
+  AuthenticatedAppOperacionesRoute: AuthenticatedAppOperacionesRoute,
+  AuthenticatedAppPersonalRoute: AuthenticatedAppPersonalRoute,
+  AuthenticatedAppReportesRoute: AuthenticatedAppReportesRoute,
+  AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+}
+
+const AuthenticatedAppRouteWithChildren =
+  AuthenticatedAppRoute._addFileChildren(AuthenticatedAppRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AceptarInvitacionRoute: AceptarInvitacionRoute,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
