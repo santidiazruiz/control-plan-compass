@@ -17,6 +17,8 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppAlertasRouteImport } from './routes/_authenticated/app.alertas'
+import { Route as AuthenticatedAppAuditoriaRouteImport } from './routes/_authenticated/app.auditoria'
+import { Route as AuthenticatedAppConfiguracionRouteImport } from './routes/_authenticated/app.configuracion'
 import { Route as AuthenticatedAppFinanzasRouteImport } from './routes/_authenticated/app.finanzas'
 import { Route as AuthenticatedAppInventarioRouteImport } from './routes/_authenticated/app.inventario'
 import { Route as AuthenticatedAppOperacionesRouteImport } from './routes/_authenticated/app.operaciones'
@@ -62,6 +64,18 @@ const AuthenticatedAppAlertasRoute = AuthenticatedAppAlertasRouteImport.update({
   path: '/alertas',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppAuditoriaRoute =
+  AuthenticatedAppAuditoriaRouteImport.update({
+    id: '/auditoria',
+    path: '/auditoria',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppConfiguracionRoute =
+  AuthenticatedAppConfiguracionRouteImport.update({
+    id: '/configuracion',
+    path: '/configuracion',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppFinanzasRoute =
   AuthenticatedAppFinanzasRouteImport.update({
     id: '/finanzas',
@@ -100,6 +114,8 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/app/alertas': typeof AuthenticatedAppAlertasRoute
+  '/app/auditoria': typeof AuthenticatedAppAuditoriaRoute
+  '/app/configuracion': typeof AuthenticatedAppConfiguracionRoute
   '/app/finanzas': typeof AuthenticatedAppFinanzasRoute
   '/app/inventario': typeof AuthenticatedAppInventarioRoute
   '/app/operaciones': typeof AuthenticatedAppOperacionesRoute
@@ -113,6 +129,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/app/alertas': typeof AuthenticatedAppAlertasRoute
+  '/app/auditoria': typeof AuthenticatedAppAuditoriaRoute
+  '/app/configuracion': typeof AuthenticatedAppConfiguracionRoute
   '/app/finanzas': typeof AuthenticatedAppFinanzasRoute
   '/app/inventario': typeof AuthenticatedAppInventarioRoute
   '/app/operaciones': typeof AuthenticatedAppOperacionesRoute
@@ -129,6 +147,8 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/app/alertas': typeof AuthenticatedAppAlertasRoute
+  '/_authenticated/app/auditoria': typeof AuthenticatedAppAuditoriaRoute
+  '/_authenticated/app/configuracion': typeof AuthenticatedAppConfiguracionRoute
   '/_authenticated/app/finanzas': typeof AuthenticatedAppFinanzasRoute
   '/_authenticated/app/inventario': typeof AuthenticatedAppInventarioRoute
   '/_authenticated/app/operaciones': typeof AuthenticatedAppOperacionesRoute
@@ -145,6 +165,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/app'
     | '/app/alertas'
+    | '/app/auditoria'
+    | '/app/configuracion'
     | '/app/finanzas'
     | '/app/inventario'
     | '/app/operaciones'
@@ -158,6 +180,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/app/alertas'
+    | '/app/auditoria'
+    | '/app/configuracion'
     | '/app/finanzas'
     | '/app/inventario'
     | '/app/operaciones'
@@ -173,6 +197,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/app'
     | '/_authenticated/app/alertas'
+    | '/_authenticated/app/auditoria'
+    | '/_authenticated/app/configuracion'
     | '/_authenticated/app/finanzas'
     | '/_authenticated/app/inventario'
     | '/_authenticated/app/operaciones'
@@ -247,6 +273,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAlertasRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/auditoria': {
+      id: '/_authenticated/app/auditoria'
+      path: '/auditoria'
+      fullPath: '/app/auditoria'
+      preLoaderRoute: typeof AuthenticatedAppAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/configuracion': {
+      id: '/_authenticated/app/configuracion'
+      path: '/configuracion'
+      fullPath: '/app/configuracion'
+      preLoaderRoute: typeof AuthenticatedAppConfiguracionRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/finanzas': {
       id: '/_authenticated/app/finanzas'
       path: '/finanzas'
@@ -287,6 +327,8 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAppRouteChildren {
   AuthenticatedAppAlertasRoute: typeof AuthenticatedAppAlertasRoute
+  AuthenticatedAppAuditoriaRoute: typeof AuthenticatedAppAuditoriaRoute
+  AuthenticatedAppConfiguracionRoute: typeof AuthenticatedAppConfiguracionRoute
   AuthenticatedAppFinanzasRoute: typeof AuthenticatedAppFinanzasRoute
   AuthenticatedAppInventarioRoute: typeof AuthenticatedAppInventarioRoute
   AuthenticatedAppOperacionesRoute: typeof AuthenticatedAppOperacionesRoute
@@ -297,6 +339,8 @@ interface AuthenticatedAppRouteChildren {
 
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppAlertasRoute: AuthenticatedAppAlertasRoute,
+  AuthenticatedAppAuditoriaRoute: AuthenticatedAppAuditoriaRoute,
+  AuthenticatedAppConfiguracionRoute: AuthenticatedAppConfiguracionRoute,
   AuthenticatedAppFinanzasRoute: AuthenticatedAppFinanzasRoute,
   AuthenticatedAppInventarioRoute: AuthenticatedAppInventarioRoute,
   AuthenticatedAppOperacionesRoute: AuthenticatedAppOperacionesRoute,
