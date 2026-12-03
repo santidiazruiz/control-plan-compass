@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/app/auditoria")({
   component: AuditPage,
 });
 
-const ACTION_LABEL: Record<string, string> = { INSERT: "Alta", UPDATE: "Cambio", DELETE: "Baja" };
+const ACTION_LABEL: Record<string, string> = { insert: "Alta", update: "Cambio", delete: "Baja", INSERT: "Alta", UPDATE: "Cambio", DELETE: "Baja" };
 
 function AuditPage() {
   const { company, permsLoading } = useCompany();

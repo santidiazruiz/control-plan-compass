@@ -24,6 +24,7 @@ import { Route as AuthenticatedAppInventarioRouteImport } from './routes/_authen
 import { Route as AuthenticatedAppPersonalRouteImport } from './routes/_authenticated/app.personal'
 import { Route as AuthenticatedAppReportesRouteImport } from './routes/_authenticated/app.reportes'
 import { Route as AuthenticatedAppOperacionesIndexRouteImport } from './routes/_authenticated/app.operaciones.index'
+import { Route as AuthenticatedAppOperacionesIdRouteImport } from './routes/_authenticated/app.operaciones.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -106,6 +107,12 @@ const AuthenticatedAppOperacionesIndexRoute =
     path: '/operaciones/',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppOperacionesIdRoute =
+  AuthenticatedAppOperacionesIdRouteImport.update({
+    id: '/operaciones/$id',
+    path: '/operaciones/$id',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/app/personal': typeof AuthenticatedAppPersonalRoute
   '/app/reportes': typeof AuthenticatedAppReportesRoute
   '/app/': typeof AuthenticatedAppIndexRoute
+  '/app/operaciones/$id': typeof AuthenticatedAppOperacionesIdRoute
   '/app/operaciones/': typeof AuthenticatedAppOperacionesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -136,6 +144,7 @@ export interface FileRoutesByTo {
   '/app/personal': typeof AuthenticatedAppPersonalRoute
   '/app/reportes': typeof AuthenticatedAppReportesRoute
   '/app': typeof AuthenticatedAppIndexRoute
+  '/app/operaciones/$id': typeof AuthenticatedAppOperacionesIdRoute
   '/app/operaciones': typeof AuthenticatedAppOperacionesIndexRoute
 }
 export interface FileRoutesById {
@@ -154,6 +163,7 @@ export interface FileRoutesById {
   '/_authenticated/app/personal': typeof AuthenticatedAppPersonalRoute
   '/_authenticated/app/reportes': typeof AuthenticatedAppReportesRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
+  '/_authenticated/app/operaciones/$id': typeof AuthenticatedAppOperacionesIdRoute
   '/_authenticated/app/operaciones/': typeof AuthenticatedAppOperacionesIndexRoute
 }
 export interface FileRouteTypes {
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/app/personal'
     | '/app/reportes'
     | '/app/'
+    | '/app/operaciones/$id'
     | '/app/operaciones/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/app/personal'
     | '/app/reportes'
     | '/app'
+    | '/app/operaciones/$id'
     | '/app/operaciones'
   id:
     | '__root__'
@@ -204,6 +216,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/personal'
     | '/_authenticated/app/reportes'
     | '/_authenticated/app/'
+    | '/_authenticated/app/operaciones/$id'
     | '/_authenticated/app/operaciones/'
   fileRoutesById: FileRoutesById
 }
@@ -322,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppOperacionesIndexRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/operaciones/$id': {
+      id: '/_authenticated/app/operaciones/$id'
+      path: '/operaciones/$id'
+      fullPath: '/app/operaciones/$id'
+      preLoaderRoute: typeof AuthenticatedAppOperacionesIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
   }
 }
 
@@ -334,6 +354,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppPersonalRoute: typeof AuthenticatedAppPersonalRoute
   AuthenticatedAppReportesRoute: typeof AuthenticatedAppReportesRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+  AuthenticatedAppOperacionesIdRoute: typeof AuthenticatedAppOperacionesIdRoute
   AuthenticatedAppOperacionesIndexRoute: typeof AuthenticatedAppOperacionesIndexRoute
 }
 
@@ -346,6 +367,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppPersonalRoute: AuthenticatedAppPersonalRoute,
   AuthenticatedAppReportesRoute: AuthenticatedAppReportesRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+  AuthenticatedAppOperacionesIdRoute: AuthenticatedAppOperacionesIdRoute,
   AuthenticatedAppOperacionesIndexRoute: AuthenticatedAppOperacionesIndexRoute,
 }
 
