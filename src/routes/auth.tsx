@@ -18,6 +18,8 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Ingresar — CONTROL" },
       { name: "description", content: "Iniciá sesión o creá tu cuenta en CONTROL." },
       { property: "og:title", content: "Ingresar — CONTROL" },

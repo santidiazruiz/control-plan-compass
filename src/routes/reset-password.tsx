@@ -11,6 +11,8 @@ import { errMsg } from "@/lib/format";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Restablecer contraseña — CONTROL" },
       { name: "description", content: "Elegí una nueva contraseña para tu cuenta de CONTROL." },
       { property: "og:title", content: "Restablecer contraseña — CONTROL" },

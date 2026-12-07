@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ScrollText } from "lucide-react";
@@ -9,7 +10,7 @@ import { EmptyState, NoAccess, PageHeader } from "@/components/app/states";
 import { useCompany, usePermission } from "@/lib/company";
 
 export const Route = createFileRoute("/_authenticated/app/auditoria")({
-  head: () => ({ meta: [{ title: "Auditoría — CONTROL" }] }),
+  head: () => pageMeta("Auditoría", "Registro de actividad y cambios de la empresa en CONTROL."),
   component: AuditPage,
 });
 

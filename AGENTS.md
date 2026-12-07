@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Scope operation detail and history cache keys by company and operation ID, so company switching cannot reuse another company's data.
+- Keep operation amount and date validation in browser-safe helpers with unit tests, so both forms and tests use the same rules.
+- Use pageMeta for leaf page metadata, so every content page has its own title and social description.
+- Remount stage-two page content on company changes to reset filters and open forms before showing another company.

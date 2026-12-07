@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NoAccess, PageHeader } from "@/components/app/states";
@@ -9,7 +10,7 @@ import { UsersTab } from "@/components/settings/users-tab";
 import { RolesTab } from "@/components/settings/roles-tab";
 
 export const Route = createFileRoute("/_authenticated/app/configuracion")({
-  head: () => ({ meta: [{ title: "Configuración — CONTROL" }] }),
+  head: () => pageMeta("Configuración", "Configuración de empresa, sucursales, usuarios y permisos en CONTROL."),
   component: SettingsPage,
 });
 

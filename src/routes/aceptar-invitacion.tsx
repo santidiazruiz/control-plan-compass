@@ -11,6 +11,8 @@ export const Route = createFileRoute("/aceptar-invitacion")({
     typeof s["token"] === "string" ? { token: s["token"] } : {},
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Aceptar invitación — CONTROL" },
       { name: "description", content: "Sumate a una empresa en CONTROL." },
       { property: "og:title", content: "Aceptar invitación — CONTROL" },
