@@ -33,3 +33,7 @@ use the editor.
 - Keep operation amount and date validation in browser-safe helpers with unit tests, so both forms and tests use the same rules.
 - Use pageMeta for leaf page metadata, so every content page has its own title and social description.
 - Remount stage-two page content on company changes to reset filters and open forms before showing another company.
+
+- Keep stage-three screens in management components with company-keyed query data; routes remain thin metadata owners.
+- Submit stock transfers as one two-row insert with a shared group ID, so they are atomic; financial corrections insert an inverse movement without changing history.
+- Read stock and balances only from existing views, and keep payload validation browser-safe with unit tests.

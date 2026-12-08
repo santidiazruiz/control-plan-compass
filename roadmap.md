@@ -6,8 +6,8 @@
 - [ ] Comprobar altas, edición, filtros y baja de personal y operaciones con datos reales, incluidos permisos y aislamiento entre empresas (no se autorizó crear la cuenta de prueba).
 
 # Etapa 3 — CONTROL
-- [ ] Productos y depósitos: alta, edición, baja lógica y stock calculado.
-- [ ] Movimientos de inventario y transferencias en una única escritura.
-- [ ] Cuentas y saldos calculados; movimientos financieros con filtros y correcciones.
-- [ ] Pruebas de cantidades, transferencias y correcciones; comprobación de las pantallas.
+- [x] Productos y depósitos: alta, edición, baja lógica y stock calculado.
+- [x] Movimientos de inventario y transferencias en una única escritura.
+- [x] Cuentas y saldos calculados; movimientos financieros con filtros y correcciones.
+- [x] 27 pruebas de cantidades, transferencias y correcciones; recorrido de altas, transferencia y contra-movimiento con datos simulados en computadora y celular.
 - [ ] Verificación con datos reales (requiere autorización para una cuenta de prueba).
