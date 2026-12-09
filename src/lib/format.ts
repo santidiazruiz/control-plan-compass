@@ -9,7 +9,7 @@ export function errMsg(e: unknown): string {
   return msg;
 }
 
-export function fmtDate(v: string | null | undefined, withTime = false): string {
+export function fmtDate(v: string | null | undefined, withTime = false, timeZone?: string): string {
   if (!v) return "—";
   const d = new Date(v);
   return new Intl.DateTimeFormat("es-AR", {
@@ -17,6 +17,7 @@ export function fmtDate(v: string | null | undefined, withTime = false): string 
     month: "2-digit",
     year: "numeric",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+    ...(timeZone ? { timeZone } : {}),
   }).format(d);
 }
 

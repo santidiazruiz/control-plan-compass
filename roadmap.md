@@ -10,4 +10,10 @@
 - [x] Movimientos de inventario y transferencias en una única escritura.
 - [x] Cuentas y saldos calculados; movimientos financieros con filtros y correcciones.
 - [x] 27 pruebas de cantidades, transferencias y correcciones; recorrido de altas, transferencia y contra-movimiento con datos simulados en computadora y celular.
-- [ ] Verificación con datos reales (requiere autorización para una cuenta de prueba).
+- [x] Verificación con datos reales realizada por el usuario.
+
+# Etapa 4 — CONTROL
+- [ ] Dashboard con indicadores reales y actividad reciente según permisos.
+- [ ] Alertas con filtros, altas manuales, cambios de estado y vínculos a entidades.
+- [ ] Reportes por período con tablas, gráficos y exportación CSV.
+- [ ] Pruebas de reglas, permisos y recorridos en computadora y celular.
