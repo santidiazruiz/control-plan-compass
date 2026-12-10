@@ -13,7 +13,8 @@
 - [x] Verificación con datos reales realizada por el usuario.
 
 # Etapa 4 — CONTROL
-- [ ] Dashboard con indicadores reales y actividad reciente según permisos.
-- [ ] Alertas con filtros, altas manuales, cambios de estado y vínculos a entidades.
-- [ ] Reportes por período con tablas, gráficos y exportación CSV.
-- [ ] Pruebas de reglas, permisos y recorridos en computadora y celular.
+- [x] Dashboard con indicadores reales y actividad reciente según permisos.
+- [x] Alertas con filtros, altas manuales, cambios de estado y vínculos a entidades.
+- [x] Reportes por período con tablas, gráficos y exportación CSV.
+- [x] Pruebas de reglas y recorrido con sesión simulada en computadora y celular: alta y estados de alerta, filtros, gráficos, CSV y cambio de empresa.
+- [ ] Verificar los módulos nuevos con datos reales (no fue posible crear la cuenta de prueba; las pruebas del usuario corresponden a la etapa 3).

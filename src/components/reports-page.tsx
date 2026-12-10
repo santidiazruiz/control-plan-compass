@@ -11,6 +11,7 @@ import {
   operationsByStatus,
   periodBounds,
   toCsv,
+  readAllRows,
 } from "@/lib/reporting";
 import { errMsg, fmtMoney } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { EmptyState, NoAccess, PageHeader } from "@/components/app/states";
 
@@ -67,7 +75,15 @@ function ReportsContent() {
   }
   const anyDataPermission = canOperations || canFinance || canInventory;
   const q = useQuery({
-    queryKey: ["reports", company.id, period.from, period.to, canOperations, canFinance, canInventory],
+    queryKey: [
+      "reports",
+      company.id,
+      period.from,
+      period.to,
+      canOperations,
+      canFinance,
+      canInventory,
+    ],
     enabled: canView && anyDataPermission && !!bounds,
     queryFn: async (): Promise<ReportData> => {
       if (!bounds) throw new Error(periodError);
@@ -76,14 +92,17 @@ function ReportsContent() {
       if (canOperations)
         tasks.push(
           (async () => {
-            const { data, error } = await supabase
-              .from("operations")
-              .select("status")
-              .eq("company_id", company.id)
-              .is("deleted_at", null)
-              .gte("occurred_at", bounds.start)
-              .lt("occurred_at", bounds.end);
-            if (error) throw error;
+            const data = await readAllRows((from, to) =>
+              supabase
+                .from("operations")
+                .select("status")
+                .eq("company_id", company.id)
+                .is("deleted_at", null)
+                .gte("occurred_at", bounds.start)
+                .lt("occurred_at", bounds.end)
+                .order("id")
+                .range(from, to),
+            );
             result.operations = data;
           })(),
         );
@@ -91,30 +110,53 @@ function ReportsContent() {
         tasks.push(
           (async () => {
             const [movements, accounts] = await Promise.all([
-              supabase
-                .from("financial_movements")
-                .select("account_id,kind,amount")
-                .eq("company_id", company.id)
-                .in("kind", ["ingreso", "egreso"])
-                .gte("occurred_at", bounds.start)
-                .lt("occurred_at", bounds.end),
-              supabase.from("accounts").select("id,name").eq("company_id", company.id),
+              readAllRows((from, to) =>
+                supabase
+                  .from("financial_movements")
+                  .select("account_id,kind,amount")
+                  .eq("company_id", company.id)
+                  .in("kind", ["ingreso", "egreso"])
+                  .gte("occurred_at", bounds.start)
+                  .lt("occurred_at", bounds.end)
+                  .order("id")
+                  .range(from, to),
+              ),
+              readAllRows((from, to) =>
+                supabase
+                  .from("accounts")
+                  .select("id,name")
+                  .eq("company_id", company.id)
+                  .order("id")
+                  .range(from, to),
+              ),
             ]);
-            if (movements.error) throw movements.error;
-            if (accounts.error) throw accounts.error;
-            result.finance = { rows: movements.data, accounts: accounts.data };
+            result.finance = { rows: movements, accounts };
           })(),
         );
       if (canInventory)
         tasks.push(
           (async () => {
-            const { data, error } = await supabase
-              .from("item_stock")
-              .select("item_id,name,unit,qty,min_stock")
-              .eq("company_id", company.id)
-              .order("name");
-            if (error) throw error;
-            result.stock = data;
+            const data = await readAllRows((from, to) =>
+              supabase
+                .from("item_stock")
+                .select("item_id,name,unit,qty,min_stock")
+                .eq("company_id", company.id)
+                .order("item_id")
+                .range(from, to),
+            );
+            result.stock = data.flatMap((row) =>
+              row.item_id
+                ? [
+                    {
+                      item_id: row.item_id,
+                      name: row.name ?? "Producto",
+                      unit: row.unit ?? "—",
+                      qty: Number(row.qty ?? 0),
+                      min_stock: Number(row.min_stock ?? 0),
+                    },
+                  ]
+                : [],
+            );
           })(),
         );
       await Promise.all(tasks);
@@ -127,11 +169,16 @@ function ReportsContent() {
 
   const firstTab: ReportTab = canOperations ? "operations" : canFinance ? "finance" : "stock";
   const activeTab: ReportTab =
-    (tab === "operations" && canOperations) || (tab === "finance" && canFinance) || (tab === "stock" && canInventory)
+    (tab === "operations" && canOperations) ||
+    (tab === "finance" && canFinance) ||
+    (tab === "stock" && canInventory)
       ? tab
       : firstTab;
   const operationRows = operationsByStatus(q.data?.operations ?? []);
-  const financeRows = financeByAccount(q.data?.finance?.rows ?? [], q.data?.finance?.accounts ?? []);
+  const financeRows = financeByAccount(
+    q.data?.finance?.rows ?? [],
+    q.data?.finance?.accounts ?? [],
+  );
   const stockRows = lowStockProducts(q.data?.stock ?? []);
 
   function exportCurrent() {
@@ -139,15 +186,21 @@ function ReportsContent() {
       activeTab === "operations"
         ? [["Estado", "Cantidad"], ...operationRows.map((row) => [row.label, row.count])]
         : activeTab === "finance"
-          ? [["Cuenta", "Ingresos", "Egresos"], ...financeRows.map((row) => [row.name, row.ingresos, row.egresos])]
-          : [["Producto", "Unidad", "Stock actual", "Stock mínimo"], ...stockRows.map((row) => [row.name, row.unit, row.qty, row.min_stock])];
+          ? [
+              ["Cuenta", "Ingresos", "Egresos"],
+              ...financeRows.map((row) => [row.name, row.ingresos, row.egresos]),
+            ]
+          : [
+              ["Producto", "Unidad", "Stock actual", "Stock mínimo"],
+              ...stockRows.map((row) => [row.name, row.unit, row.qty, row.min_stock]),
+            ];
     const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = `control-${activeTab}-${period.from}-${period.to}.csv`;
     anchor.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return (
@@ -155,54 +208,114 @@ function ReportsContent() {
       <PageHeader
         title="Estadísticas y reportes"
         description="Una lectura simple de operaciones, dinero y stock."
-        actions={canExport && <Button variant="outline" disabled={!q.data} onClick={exportCurrent}><Download className="h-4 w-4" />Exportar CSV</Button>}
+        actions={
+          canExport && (
+            <Button
+              variant="outline"
+              disabled={!q.data || q.isFetching || !!periodError || !!q.error}
+              onClick={exportCurrent}
+            >
+              <Download className="h-4 w-4" />
+              Exportar CSV
+            </Button>
+          )
+        }
       />
       {!anyDataPermission ? (
-        <EmptyState icon={BarChart3} title="Sin reportes disponibles" description="Tu rol no tiene acceso a los datos necesarios." />
+        <EmptyState
+          icon={BarChart3}
+          title="Sin reportes disponibles"
+          description="Tu rol no tiene acceso a los datos necesarios."
+        />
       ) : (
         <>
           <div className="mb-6 grid max-w-xl gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="report-from">Desde</Label>
-              <Input id="report-from" type="date" value={period.from} onChange={(event) => setPeriod((old) => ({ ...old, from: event.target.value }))} />
+              <Input
+                id="report-from"
+                type="date"
+                value={period.from}
+                onChange={(event) => setPeriod((old) => ({ ...old, from: event.target.value }))}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="report-to">Hasta</Label>
-              <Input id="report-to" type="date" value={period.to} onChange={(event) => setPeriod((old) => ({ ...old, to: event.target.value }))} />
+              <Input
+                id="report-to"
+                type="date"
+                value={period.to}
+                onChange={(event) => setPeriod((old) => ({ ...old, to: event.target.value }))}
+              />
             </div>
           </div>
           {periodError ? (
-            <p className="text-destructive" role="alert">{periodError}</p>
+            <p className="text-destructive" role="alert">
+              {periodError}
+            </p>
           ) : q.isLoading ? (
             <Skeleton className="h-96" />
           ) : q.error ? (
-            <p className="text-destructive" role="alert">{errMsg(q.error)}</p>
+            <p className="text-destructive" role="alert">
+              {errMsg(q.error)}
+            </p>
           ) : (
             q.data && (
               <>
                 <Tabs value={activeTab} onValueChange={(value) => setTab(value as ReportTab)}>
-                  <TabsList className="mb-5">
+                  <TabsList className="mb-5 flex h-auto flex-wrap justify-start">
                     {canOperations && <TabsTrigger value="operations">Operaciones</TabsTrigger>}
                     {canFinance && <TabsTrigger value="finance">Ingresos y egresos</TabsTrigger>}
                     {canInventory && <TabsTrigger value="stock">Stock actual</TabsTrigger>}
                   </TabsList>
                   {canOperations && (
                     <TabsContent value="operations">
-                      <ReportSection title="Operaciones por estado" icon={ClipboardList} empty={!q.data.operations?.length} emptyText="No hay operaciones en este período.">
-                        <div className="grid gap-6 lg:grid-cols-2">
-                          <ChartContainer config={operationConfig} className="h-64 w-full">
+                      <ReportSection
+                        title="Operaciones por estado"
+                        icon={ClipboardList}
+                        empty={!q.data.operations?.length}
+                        emptyText="No hay operaciones en este período."
+                      >
+                        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+                          <ChartContainer config={operationConfig} className="h-64 w-full min-w-0">
                             <BarChart data={operationRows} accessibilityLayer>
                               <CartesianGrid vertical={false} />
-                              <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} angle={-20} textAnchor="end" height={70} />
+                              <XAxis
+                                dataKey="label"
+                                tickLine={false}
+                                axisLine={false}
+                                interval={0}
+                                angle={-20}
+                                textAnchor="end"
+                                height={70}
+                              />
                               <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                               <ChartTooltip content={<ChartTooltipContent />} />
-                              <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} />
+                              <Bar
+                                dataKey="count"
+                                fill="var(--color-count)"
+                                radius={[4, 4, 0, 0]}
+                              />
                             </BarChart>
                           </ChartContainer>
-                          <div className="overflow-x-auto rounded-md border">
+                          <div className="min-w-0 overflow-x-auto rounded-md border">
                             <Table>
-                              <TableHeader><TableRow><TableHead>Estado</TableHead><TableHead className="text-right">Cantidad</TableHead></TableRow></TableHeader>
-                              <TableBody>{operationRows.map((row) => <TableRow key={row.status}><TableCell>{row.label}</TableCell><TableCell className="text-right font-mono">{row.count}</TableCell></TableRow>)}</TableBody>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Estado</TableHead>
+                                  <TableHead className="text-right">Cantidad</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {operationRows.map((row) => (
+                                  <TableRow key={row.status}>
+                                    <TableCell>{row.label}</TableCell>
+                                    <TableCell className="text-right font-mono">
+                                      {row.count}
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
                             </Table>
                           </div>
                         </div>
@@ -211,24 +324,53 @@ function ReportsContent() {
                   )}
                   {canFinance && (
                     <TabsContent value="finance">
-                      <ReportSection title="Ingresos y egresos por cuenta" icon={Wallet} empty={!financeRows.length} emptyText="No hay cuentas ni movimientos en este período.">
-                        <div className="grid gap-6 lg:grid-cols-2">
-                          <ChartContainer config={financeConfig} className="h-64 w-full">
+                      <ReportSection
+                        title="Ingresos y egresos por cuenta"
+                        icon={Wallet}
+                        empty={!financeRows.length}
+                        emptyText="No hay cuentas ni movimientos en este período."
+                      >
+                        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+                          <ChartContainer config={financeConfig} className="h-64 w-full min-w-0">
                             <BarChart data={financeRows} accessibilityLayer>
                               <CartesianGrid vertical={false} />
                               <XAxis dataKey="name" tickLine={false} axisLine={false} />
                               <YAxis tickLine={false} axisLine={false} />
                               <ChartTooltip content={<ChartTooltipContent />} />
-                              <Bar dataKey="ingresos" fill="var(--color-ingresos)" radius={[4, 4, 0, 0]} />
-                              <Bar dataKey="egresos" fill="var(--color-egresos)" radius={[4, 4, 0, 0]} />
+                              <Bar
+                                dataKey="ingresos"
+                                fill="var(--color-ingresos)"
+                                radius={[4, 4, 0, 0]}
+                              />
+                              <Bar
+                                dataKey="egresos"
+                                fill="var(--color-egresos)"
+                                radius={[4, 4, 0, 0]}
+                              />
                             </BarChart>
                           </ChartContainer>
-                          <div className="overflow-x-auto rounded-md border">
+                          <div className="min-w-0 overflow-x-auto rounded-md border">
                             <Table>
-                              <TableHeader><TableRow><TableHead>Cuenta</TableHead><TableHead className="text-right">Ingresos</TableHead><TableHead className="text-right">Egresos</TableHead></TableRow></TableHeader>
-                              <TableBody>{financeRows.map((row) => (
-                                <TableRow key={row.id}><TableCell>{row.name}</TableCell><TableCell className="text-right font-mono">{fmtMoney(row.ingresos, company.currency)}</TableCell><TableCell className="text-right font-mono">{fmtMoney(row.egresos, company.currency)}</TableCell></TableRow>
-                              ))}</TableBody>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Cuenta</TableHead>
+                                  <TableHead className="text-right">Ingresos</TableHead>
+                                  <TableHead className="text-right">Egresos</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {financeRows.map((row) => (
+                                  <TableRow key={row.id}>
+                                    <TableCell>{row.name}</TableCell>
+                                    <TableCell className="text-right font-mono">
+                                      {fmtMoney(row.ingresos, company.currency)}
+                                    </TableCell>
+                                    <TableCell className="text-right font-mono">
+                                      {fmtMoney(row.egresos, company.currency)}
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
                             </Table>
                           </div>
                         </div>
@@ -237,25 +379,54 @@ function ReportsContent() {
                   )}
                   {canInventory && (
                     <TabsContent value="stock">
-                      <ReportSection title="Productos bajo mínimo" icon={Boxes} empty={!stockRows.length} emptyText="No hay productos en mínimo o por debajo.">
-                        <p className="mb-4 text-sm text-muted-foreground">Este reporte muestra el stock actual; no depende del período seleccionado.</p>
-                        <div className="grid gap-6 lg:grid-cols-2">
-                          <ChartContainer config={stockConfig} className="h-64 w-full">
+                      <ReportSection
+                        title="Productos bajo mínimo"
+                        icon={Boxes}
+                        empty={!stockRows.length}
+                        emptyText="No hay productos en mínimo o por debajo."
+                      >
+                        <p className="mb-4 text-sm text-muted-foreground">
+                          Este reporte muestra el stock actual; no depende del período seleccionado.
+                        </p>
+                        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+                          <ChartContainer config={stockConfig} className="h-64 w-full min-w-0">
                             <BarChart data={stockRows} accessibilityLayer>
                               <CartesianGrid vertical={false} />
                               <XAxis dataKey="name" tickLine={false} axisLine={false} />
                               <YAxis tickLine={false} axisLine={false} />
                               <ChartTooltip content={<ChartTooltipContent />} />
                               <Bar dataKey="qty" fill="var(--color-qty)" radius={[4, 4, 0, 0]} />
-                              <Bar dataKey="min_stock" fill="var(--color-min_stock)" radius={[4, 4, 0, 0]} />
+                              <Bar
+                                dataKey="min_stock"
+                                fill="var(--color-min_stock)"
+                                radius={[4, 4, 0, 0]}
+                              />
                             </BarChart>
                           </ChartContainer>
-                          <div className="overflow-x-auto rounded-md border">
+                          <div className="min-w-0 overflow-x-auto rounded-md border">
                             <Table>
-                              <TableHeader><TableRow><TableHead>Producto</TableHead><TableHead>Unidad</TableHead><TableHead className="text-right">Actual</TableHead><TableHead className="text-right">Mínimo</TableHead></TableRow></TableHeader>
-                              <TableBody>{stockRows.map((row) => (
-                                <TableRow key={row.item_id}><TableCell>{row.name}</TableCell><TableCell>{row.unit}</TableCell><TableCell className="text-right font-mono text-destructive">{row.qty}</TableCell><TableCell className="text-right font-mono">{row.min_stock}</TableCell></TableRow>
-                              ))}</TableBody>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Producto</TableHead>
+                                  <TableHead>Unidad</TableHead>
+                                  <TableHead className="text-right">Actual</TableHead>
+                                  <TableHead className="text-right">Mínimo</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {stockRows.map((row) => (
+                                  <TableRow key={row.item_id}>
+                                    <TableCell>{row.name}</TableCell>
+                                    <TableCell>{row.unit}</TableCell>
+                                    <TableCell className="text-right font-mono text-destructive">
+                                      {row.qty}
+                                    </TableCell>
+                                    <TableCell className="text-right font-mono">
+                                      {row.min_stock}
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
                             </Table>
                           </div>
                         </div>
@@ -264,12 +435,22 @@ function ReportsContent() {
                   )}
                 </Tabs>
                 <section className="mt-10" aria-labelledby="upcoming-reports">
-                  <h2 id="upcoming-reports" className="mb-4 text-lg font-semibold">Más reportes</h2>
+                  <h2 id="upcoming-reports" className="mb-4 text-lg font-semibold">
+                    Más reportes
+                  </h2>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    {["Por empleado", "Por sucursal", "Diferencias de inventario", "Arqueos de caja"].map((name) => (
+                    {[
+                      "Por empleado",
+                      "Por sucursal",
+                      "Diferencias de inventario",
+                      "Arqueos de caja",
+                    ].map((name) => (
                       <Card key={name} className="border-dashed shadow-none">
-                        <CardHeader className="flex-row items-center justify-between space-y-0 p-4">
-                          <div className="flex items-center gap-2"><Clock className="h-4 w-4 text-muted-foreground" /><CardTitle className="text-sm">{name}</CardTitle></div>
+                        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-4">
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            <CardTitle className="text-sm">{name}</CardTitle>
+                          </div>
                           <Badge variant="secondary">Próximamente</Badge>
                         </CardHeader>
                       </Card>
@@ -285,10 +466,25 @@ function ReportsContent() {
   );
 }
 
-function ReportSection({ title, icon: Icon, empty, emptyText, children }: { title: string; icon: typeof Boxes; empty: boolean; emptyText: string; children: React.ReactNode }) {
+function ReportSection({
+  title,
+  icon: Icon,
+  empty,
+  emptyText,
+  children,
+}: {
+  title: string;
+  icon: typeof Boxes;
+  empty: boolean;
+  emptyText: string;
+  children: React.ReactNode;
+}) {
   return (
     <section>
-      <div className="mb-4 flex items-center gap-2"><Icon className="h-5 w-5 text-muted-foreground" /><h2 className="text-lg font-semibold">{title}</h2></div>
+      <div className="mb-4 flex items-center gap-2">
+        <Icon className="h-5 w-5 text-muted-foreground" />
+        <h2 className="text-lg font-semibold">{title}</h2>
+      </div>
       {empty ? <EmptyState icon={Icon} title="Sin datos" description={emptyText} /> : children}
     </section>
   );

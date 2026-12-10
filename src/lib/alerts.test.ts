@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { manualAlertPayload } from "./alerts";
 
-const input = { companyId: "company", title: " Revisar depósito ", detail: " Control pendiente ", severity: "media" };
+const input = {
+  companyId: "company",
+  title: " Revisar depósito ",
+  detail: " Control pendiente ",
+  severity: "media",
+};
 
 describe("alertas manuales", () => {
   it("crea una alerta manual nueva sin campos de autoría", () =>

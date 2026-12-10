@@ -37,3 +37,6 @@ use the editor.
 - Keep stage-three screens in management components with company-keyed query data; routes remain thin metadata owners.
 - Submit stock transfers as one two-row insert with a shared group ID, so they are atomic; financial corrections insert an inverse movement without changing history.
 - Read stock and balances only from existing views, and keep payload validation browser-safe with unit tests.
+- Keep dashboard, alerts, and reports in company-remounted screen components with company-scoped query keys; routes own metadata only, so company changes reset visible state.
+- Compute reporting day boundaries in the company timezone and read summary datasets in stable paged batches, so totals cover the full selected period.
+- Validate manual alerts and escape CSV cells in browser-safe tested helpers; never synthesize automatic stock alerts in the frontend.
