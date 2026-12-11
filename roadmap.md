@@ -18,3 +18,11 @@
 - [x] Reportes por período con tablas, gráficos y exportación CSV.
 - [x] Pruebas de reglas y recorrido con sesión simulada en computadora y celular: alta y estados de alerta, filtros, gráficos, CSV y cambio de empresa.
 - [ ] Verificar los módulos nuevos con datos reales (no fue posible crear la cuenta de prueba; las pruebas del usuario corresponden a la etapa 3).
+
+# Siguiente etapa — Conteos físicos y arqueos de caja
+- [x] Revisar los documentos originales y comprobar las tablas disponibles en Lovable Cloud.
+- [x] Delimitar la siguiente etapa: conteos físicos, arqueos y diferencias, sin incluir automatizaciones ni adjuntos.
+- [ ] Autorizar la ampliación de la base: los documentos exigen una migración 003 y esta no está incluida ni aplicada.
+- [ ] Crear registros de conteos y arqueos con detalle, aislamiento por empresa, permisos y auditoría, una vez autorizados.
+- [ ] Implementar las pantallas de conteos en Inventario y arqueos en Finanzas, con consulta de diferencias en Reportes.
+- [ ] Probar cálculos, validaciones, permisos, aislamiento y recorridos con datos reales.
